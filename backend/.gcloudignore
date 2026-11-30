@@ -1,0 +1,9 @@
+# Files NOT uploaded to Google Cloud when running `gcloud run deploy --source .`
+# Secrets and local-only folders must never leave your Mac.
+.gcloudignore
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -1,0 +1,286 @@
+{
+  "_note": "Mock customer data for the PayLedger demo. All companies, people, emails and PINs are fictional. Dates are stored as offsets in days from today, so contract statuses stay correct whenever the demo runs. Contract status is computed by code from these offsets, never stored.",
+  "accounts": [
+    {
+      "account_id": "PL-10421",
+      "company_name": "Sunrise Bakery",
+      "plan": "starter",
+      "support_pin": "482913",
+      "states": [
+        "CA"
+      ],
+      "active_employees": 9,
+      "pay_schedule": "biweekly, Friday",
+      "contract": {
+        "type": "month_to_month",
+        "start_offset_days": -410,
+        "end_offset_days": null,
+        "cancelled": false
+      },
+      "admins": [
+        {
+          "name": "Maria Lopez",
+          "email": "maria@sunrisebakery.example",
+          "role": "owner"
+        }
+      ],
+      "corrections_used_this_quarter": 1,
+      "invoices": [
+        {
+          "invoice_id": "INV-10421-0031",
+          "offset_days": -12,
+          "amount": 94.0,
+          "status": "paid",
+          "note": "Regular monthly invoice: $40 + 9 employees x $6"
+        },
+        {
+          "invoice_id": "INV-10421-0032",
+          "offset_days": -12,
+          "amount": 94.0,
+          "status": "paid",
+          "note": "Duplicate charge for the same month"
+        }
+      ],
+      "incidents": [],
+      "recent_payrolls": [
+        {
+          "pay_date_offset_days": -7,
+          "status": "paid",
+          "employees_paid": 9
+        }
+      ]
+    },
+    {
+      "account_id": "PL-20587",
+      "company_name": "Greenleaf Dental Group",
+      "plan": "business",
+      "support_pin": "715026",
+      "states": [
+        "CA",
+        "NV",
+        "AZ"
+      ],
+      "active_employees": 42,
+      "pay_schedule": "semimonthly, 15th and last day",
+      "contract": {
+        "type": "annual",
+        "start_offset_days": -200,
+        "end_offset_days": 165,
+        "cancelled": false
+      },
+      "admins": [
+        {
+          "name": "James Carter",
+          "email": "james@greenleafdental.example",
+          "role": "owner"
+        },
+        {
+          "name": "Priya Shah",
+          "email": "priya@greenleafdental.example",
+          "role": "payroll_admin"
+        }
+      ],
+      "corrections_used_this_quarter": 3,
+      "invoices": [
+        {
+          "invoice_id": "INV-20587-0007",
+          "offset_days": -9,
+          "amount": 655.2,
+          "status": "paid",
+          "note": "Billed for 54 employees instead of 42 active: (80 + 54 x 12) x 0.9 = 655.20; correct amount (80 + 42 x 12) x 0.9 = 525.60"
+        }
+      ],
+      "incidents": [],
+      "recent_payrolls": [
+        {
+          "pay_date_offset_days": -3,
+          "status": "paid",
+          "employees_paid": 42
+        }
+      ]
+    },
+    {
+      "account_id": "PL-30112",
+      "company_name": "Northbay Logistics",
+      "plan": "enterprise",
+      "support_pin": "903348",
+      "states": [
+        "CA",
+        "OR",
+        "WA"
+      ],
+      "active_employees": 230,
+      "pay_schedule": "weekly, Friday",
+      "monthly_fee": 4200.0,
+      "account_manager": "Daniel Kim",
+      "contract": {
+        "type": "annual",
+        "start_offset_days": -95,
+        "end_offset_days": 270,
+        "cancelled": false
+      },
+      "admins": [
+        {
+          "name": "Aisha Rahman",
+          "email": "aisha@northbaylogistics.example",
+          "role": "owner"
+        }
+      ],
+      "corrections_used_this_quarter": 5,
+      "invoices": [
+        {
+          "invoice_id": "INV-30112-0003",
+          "offset_days": -15,
+          "amount": 4200.0,
+          "status": "paid",
+          "note": "Monthly Enterprise fee"
+        }
+      ],
+      "incidents": [
+        {
+          "incident_id": "INC-7781",
+          "downtime_minutes": 330,
+          "description": "Payroll processing outage, recorded by the reliability team",
+          "offset_days": -12
+        }
+      ],
+      "recent_payrolls": [
+        {
+          "pay_date_offset_days": -2,
+          "status": "paid",
+          "employees_paid": 230
+        }
+      ]
+    },
+    {
+      "account_id": "PL-20933",
+      "company_name": "Brightside Fitness",
+      "plan": "business",
+      "support_pin": "264871",
+      "states": [
+        "TX"
+      ],
+      "active_employees": 28,
+      "pay_schedule": "biweekly, Friday",
+      "contract": {
+        "type": "annual",
+        "start_offset_days": -371,
+        "end_offset_days": -6,
+        "cancelled": false
+      },
+      "admins": [
+        {
+          "name": "Kevin Brooks",
+          "email": "kevin@brightsidefitness.example",
+          "role": "owner"
+        }
+      ],
+      "corrections_used_this_quarter": 0,
+      "invoices": [
+        {
+          "invoice_id": "INV-20933-0012",
+          "offset_days": -20,
+          "amount": 374.4,
+          "status": "paid",
+          "note": "(80 + 28 x 12) x 0.9"
+        }
+      ],
+      "incidents": [],
+      "recent_payrolls": [
+        {
+          "pay_date_offset_days": -4,
+          "status": "paid",
+          "employees_paid": 28
+        }
+      ]
+    },
+    {
+      "account_id": "PL-10876",
+      "company_name": "Corner Hardware",
+      "plan": "starter",
+      "support_pin": "558102",
+      "states": [
+        "OR"
+      ],
+      "active_employees": 6,
+      "pay_schedule": "biweekly, Friday",
+      "contract": {
+        "type": "month_to_month",
+        "start_offset_days": -600,
+        "end_offset_days": -20,
+        "cancelled": true
+      },
+      "admins": [
+        {
+          "name": "Tom Nguyen",
+          "email": "tom@cornerhardware.example",
+          "role": "owner"
+        }
+      ],
+      "corrections_used_this_quarter": 0,
+      "invoices": [
+        {
+          "invoice_id": "INV-10876-0019",
+          "offset_days": -50,
+          "amount": 76.0,
+          "status": "paid",
+          "note": "$40 + 6 employees x $6"
+        }
+      ],
+      "incidents": [],
+      "recent_payrolls": [
+        {
+          "pay_date_offset_days": -1,
+          "status": "paused",
+          "employees_paid": 0,
+          "note": "Not processed: account expired"
+        }
+      ]
+    },
+    {
+      "account_id": "PL-30458",
+      "company_name": "Atlas Health Clinics",
+      "plan": "enterprise",
+      "support_pin": "640995",
+      "states": [
+        "CA",
+        "AZ"
+      ],
+      "active_employees": 120,
+      "pay_schedule": "biweekly, Thursday",
+      "monthly_fee": 2600.0,
+      "account_manager": "Sofia Reyes",
+      "contract": {
+        "type": "annual",
+        "start_offset_days": -345,
+        "end_offset_days": 20,
+        "cancelled": false
+      },
+      "admins": [
+        {
+          "name": "Linda Park",
+          "email": "linda@atlashealth.example",
+          "role": "owner"
+        }
+      ],
+      "corrections_used_this_quarter": 2,
+      "invoices": [
+        {
+          "invoice_id": "INV-30458-0011",
+          "offset_days": -10,
+          "amount": 2600.0,
+          "status": "paid",
+          "note": "Monthly Enterprise fee"
+        }
+      ],
+      "incidents": [],
+      "recent_payrolls": [
+        {
+          "pay_date_offset_days": -6,
+          "status": "paid",
+          "employees_paid": 120
+        }
+      ]
+    }
+  ]
+}
