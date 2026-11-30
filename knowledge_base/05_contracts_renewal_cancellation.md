@@ -17,6 +17,8 @@ Every account has one contract status:
 - **Grace Period**: up to 14 days after the contract end date. Payroll still runs, but plan changes are not allowed.
 - **Expired**: more than 14 days after the contract end date without renewal. Payroll processing is paused. Account data stays available in read-only mode for 90 days (see the Data Retention policy).
 
+An Expired account (including a cancelled one) can be reactivated by the Owner within 90 days of expiring, on any plan. Payroll restarts 2 business days after reactivation. After 90 days, a new account is needed.
+
 Month-to-month Starter and monthly Business accounts renew automatically every month, so they are Active unless they were cancelled or payment failed.
 
 ## Renewal
@@ -25,7 +27,6 @@ Month-to-month Starter and monthly Business accounts renew automatically every m
 - Annual Business contracts renew automatically for another 12 months unless the customer cancels before the end date.
 - Enterprise contracts do not renew automatically. The account manager contacts the customer at least 60 days before the end date. Support cannot renew an Enterprise contract; renewals go through the account manager.
 - A customer in the Grace Period can renew at any time during those 14 days with no interruption.
-- An Expired account can be reactivated within 90 days. Payroll restarts 2 business days after reactivation.
 
 ## Cancellation
 **Applies to:** All plans

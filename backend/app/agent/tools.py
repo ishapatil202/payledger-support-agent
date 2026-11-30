@@ -90,7 +90,8 @@ def get_account_status(account_id: str) -> dict:
         "corrections_used_this_quarter": account["corrections_used_this_quarter"],
         "invoices": [
             {"invoice_id": i["invoice_id"], "date": _offset_to_date(i["offset_days"], on).isoformat(),
-             "amount": i["amount"], "status": i["status"], "note": i["note"]}
+             "amount": i["amount"], "status": i["status"], "note": i["note"],
+             "billing_error_amount": i.get("error_amount")}
             for i in account["invoices"]
         ],
         "incidents": [
@@ -149,7 +150,12 @@ def propose_action(account_id: str, role: str, admin_email: str, action: str, pa
         if already:
             return {"allowed": False, "reason": f"Invoice {invoice['invoice_id']} was already credited "
                                                 f"(reference {already[0]})."}
-        amount = round(float(params.get("amount", 0)), 2)
+        # The amount comes from the billing record, never from the LLM.
+        if not invoice.get("error_amount"):
+            return {"allowed": False, "reason": "No billing error is recorded on this invoice, so support "
+                                                "cannot credit it directly. The billing team can review it.",
+                    "suggested_action": "ticket/billing_review"}
+        amount = round(float(invoice["error_amount"]), 2)
         method = params.get("method", "credit")
         check = policy.check_billing_credit(_offset_to_date(invoice["offset_days"], on),
                                             invoice["amount"], amount, on)

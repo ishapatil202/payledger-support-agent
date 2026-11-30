@@ -38,7 +38,8 @@
           "offset_days": -12,
           "amount": 94.0,
           "status": "paid",
-          "note": "Duplicate charge for the same month"
+          "note": "Duplicate charge for the same month",
+          "error_amount": 94.0
         }
       ],
       "incidents": [],
@@ -87,7 +88,8 @@
           "offset_days": -9,
           "amount": 655.2,
           "status": "paid",
-          "note": "Billed for 54 employees instead of 42 active: (80 + 54 x 12) x 0.9 = 655.20; correct amount (80 + 42 x 12) x 0.9 = 525.60"
+          "note": "Billed for 54 employees instead of 42 active: (80 + 54 x 12) x 0.9 = 655.20; correct amount (80 + 42 x 12) x 0.9 = 525.60",
+          "error_amount": 129.6
         }
       ],
       "incidents": [],

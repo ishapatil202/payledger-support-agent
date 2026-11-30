@@ -62,7 +62,9 @@ def contract_status(end_date: date | None, on: date) -> dict:
     else:
         expired_on = end_date + timedelta(days=GRACE_PERIOD_DAYS)
         result.update(status="expired", days_since_end=-days_left,
-                      read_only_until=(expired_on + timedelta(days=READ_ONLY_DAYS)).isoformat())
+                      read_only_until=(expired_on + timedelta(days=READ_ONLY_DAYS)).isoformat(),
+                      reactivate_until=(expired_on + timedelta(days=READ_ONLY_DAYS)).isoformat(),
+                      payroll_restarts="2 business days after reactivation")
 
     result["payroll_runs"] = result["status"] != "expired"
     result["plan_changes_allowed"] = result["status"] in ("active", "renewal_due")

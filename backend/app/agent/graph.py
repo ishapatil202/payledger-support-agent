@@ -96,6 +96,8 @@ def _run_tool(name: str, args: dict, session: dict, faults: set[str]) -> dict:
             account = tools.get_account_status(result["account_id"])
             session.update(failed_attempts=0, verified={
                 **result, "plan": account["plan"], "email": args["email"].strip().lower()})
+            result["next_step"] = ("Call get_account_status now, then search_policies for the rules that apply, "
+                                   "before answering.")
         else:
             session["failed_attempts"] = session.get("failed_attempts", 0) + 1
             if session["failed_attempts"] >= 3:
