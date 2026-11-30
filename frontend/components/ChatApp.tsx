@@ -5,8 +5,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DemoPanel } from "@/components/DemoPanel";
 import { ObservabilityDrawer } from "@/components/ObservabilityDrawer";
 import { StepList } from "@/components/StepList";
+import { VoicePanel } from "@/components/VoicePanel";
 import { fetchSession, loadSessionId, newSessionId, saveSessionId, streamChat } from "@/lib/api";
 import type { Customer, Step, Trace, Turn } from "@/lib/types";
+import { VoiceSession, type VoiceState } from "@/lib/voice";
 
 export function ChatApp() {
   const [sessionId, setSessionId] = useState("");
@@ -18,6 +20,13 @@ export function ChatApp() {
   const [customer, setCustomer] = useState<Customer | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const busyRef = useRef(false);
+  const [voiceState, setVoiceState] = useState<VoiceState>("off");
+  const [interim, setInterim] = useState("");
+  const [voiceError, setVoiceError] = useState("");
+  const voiceRef = useRef<VoiceSession | null>(null);
+  const voiceTurnRef = useRef<{ id: string; speechEndedAt: number } | null>(null);
+  const sendRef = useRef<(text: string, mode?: "chat" | "voice", meta?: { sttMs: number; speechEndedAt: number }) => void>(() => {});
 
   // Load (or create) the session and its earlier conversation.
   useEffect(() => {
@@ -48,14 +57,24 @@ export function ChatApp() {
     setTurns((prev) => prev.map((t) => (t.id === id ? change(t) : t)));
   }, []);
 
-  const send = useCallback(async (text: string, mode: "chat" | "voice" = "chat") => {
+  const send = useCallback(async (text: string, mode: "chat" | "voice" = "chat",
+                                 meta?: { sttMs: number; speechEndedAt: number }) => {
     const message = text.trim();
-    if (!message || busy || !sessionId) return;
+    if (!message || !sessionId) return;
+    if (busyRef.current) {
+      if (mode !== "voice") return;
+      abortRef.current?.abort(); // a new spoken question replaces the unfinished answer
+    }
     const turnId = crypto.randomUUID();
+    const voiceTraces: Trace[] = meta
+      ? [{ type: "voice", stage: "speech-to-text", latency_ms: meta.sttMs, model: "gpt-4o-mini-transcribe" }]
+      : [];
+    if (mode === "voice" && meta) voiceTurnRef.current = { id: turnId, speechEndedAt: meta.speechEndedAt };
     setTurns((prev) => [...prev, { id: turnId, user: message, assistant: "", mode, steps: [], notices: [],
-                                    traces: [], status: "streaming" }]);
+                                    traces: voiceTraces, status: "streaming" }]);
     setInput("");
     setBusy(true);
+    busyRef.current = true;
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -63,6 +82,7 @@ export function ChatApp() {
       await streamChat({ session_id: sessionId, message, mode, faults }, (event, data) => {
         if (event === "token") {
           updateTurn(turnId, (t) => ({ ...t, assistant: t.assistant + data.text }));
+          if (mode === "voice") voiceRef.current?.feedText(data.text);
         } else if (event === "step") {
           updateTurn(turnId, (t) => {
             const step = data as Step;
@@ -78,9 +98,14 @@ export function ChatApp() {
           updateTurn(turnId, (t) => ({ ...t, notices: [...t.notices, data.message] }));
         } else if (event === "error") {
           updateTurn(turnId, (t) => ({ ...t, assistant: t.assistant || data.message, status: "error" }));
+          if (mode === "voice") {
+            voiceRef.current?.feedText(data.message);
+            voiceRef.current?.endResponse();
+          }
         } else if (event === "done") {
           updateTurn(turnId, (t) => ({ ...t, status: t.status === "error" ? "error" : "done", turnMs: data.turn_ms }));
           setCustomer(data.customer ?? null);
+          if (mode === "voice") voiceRef.current?.endResponse();
         }
       }, controller.signal);
     } catch (error) {
@@ -91,15 +116,63 @@ export function ChatApp() {
           assistant: t.assistant || "Can't reach the support service right now. Please try again in a moment." }));
       }
     } finally {
-      setBusy(false);
-      abortRef.current = null;
+      if (abortRef.current === controller) {
+        setBusy(false);
+        busyRef.current = false;
+        abortRef.current = null;
+      }
     }
-  }, [busy, sessionId, faults, updateTurn]);
+  }, [sessionId, faults, updateTurn]);
+
+  sendRef.current = send;
+
+  // ---------- voice ----------
+
+  const stopVoice = useCallback(() => {
+    voiceRef.current?.stop();
+    voiceRef.current = null;
+    setVoiceState("off");
+    setInterim("");
+  }, []);
+
+  const startVoice = useCallback(async () => {
+    setVoiceError("");
+    const session = new VoiceSession({
+      onState: setVoiceState,
+      onInterim: setInterim,
+      onUtterance: (text, meta) => { setVoiceError(""); sendRef.current(text, "voice", meta); },
+      onInterrupt: () => {
+        abortRef.current?.abort();
+        setTurns((prev) => prev.length ? [...prev.slice(0, -1), { ...prev[prev.length - 1],
+          notices: [...prev[prev.length - 1].notices, "Interrupted: you started talking"] }] : prev);
+      },
+      onFirstAudio: (atMs) => {
+        const current = voiceTurnRef.current;
+        if (!current) return;
+        const latency = Math.round(atMs - current.speechEndedAt);
+        updateTurn(current.id, (t) => ({ ...t, voiceMs: latency, traces: [...t.traces,
+          { type: "voice", stage: "end of speech → agent starts speaking", latency_ms: latency, model: "gpt-4o-mini-tts" }] }));
+        voiceTurnRef.current = null;
+      },
+      onError: setVoiceError,
+    });
+    voiceRef.current = session;
+    try {
+      await session.start();
+    } catch {
+      voiceRef.current = null;
+      setVoiceState("off");
+      setVoiceError("Microphone access was blocked. Allow the microphone in your browser to use voice.");
+    }
+  }, [updateTurn]);
+
+  useEffect(() => () => voiceRef.current?.stop(), []);
 
   const stop = () => abortRef.current?.abort();
 
   const newConversation = () => {
     stop();
+    stopVoice();
     const id = newSessionId();
     saveSessionId(id);
     setSessionId(id);
@@ -159,7 +232,18 @@ export function ChatApp() {
             <div ref={bottomRef} />
           </div>
 
+          {voiceState !== "off" && (
+            <VoicePanel session={voiceRef.current} state={voiceState} interim={interim} error={voiceError}
+                        onStop={stopVoice} />
+          )}
+          {voiceState === "off" && voiceError && <p className="voice-error banner">{voiceError}</p>}
+
           <form className="composer" onSubmit={(e) => { e.preventDefault(); send(input); }}>
+            <button type="button" className={voiceState === "off" ? "secondary" : "voice-on"}
+                    onClick={() => (voiceState === "off" ? startVoice() : stopVoice())}
+                    aria-label={voiceState === "off" ? "Start voice" : "End voice"}>
+              {voiceState === "off" ? "🎙 Voice" : "■ Voice on"}
+            </button>
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}

@@ -13,6 +13,7 @@
 
 import asyncio
 import json
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from typing import TypedDict
@@ -108,6 +109,13 @@ def _run_tool(name: str, args: dict, session: dict, faults: set[str]) -> dict:
         # about_plan lets the agent look up another plan's public info (e.g. upgrade pricing);
         # results are labeled with the plan they apply to.
         about = args.get("about_plan") if args.get("about_plan") in ("starter", "business", "enterprise") else None
+        if not about and verified:
+            # Safety net in code: if the question names exactly one other plan, search that plan.
+            mentioned = [p for p in ("starter", "business", "enterprise")
+                         if re.search(rf"\b{p}\b", args.get("question", ""), re.IGNORECASE)]
+            if len(mentioned) == 1 and mentioned[0] != verified["plan"]:
+                about = mentioned[0]
+                args["about_plan"] = about
         plan = about or (verified["plan"] if verified else None)
         result = tools.get_tier_docs(args.get("question", ""), plan)
         if about and verified and about != verified["plan"]:
@@ -179,6 +187,11 @@ async def tools_node(state: AgentState, config: RunnableConfig) -> dict:
         except json.JSONDecodeError:
             args = {}
         plan = args.get("about_plan") or (session.get("verified") or {}).get("plan", "all")
+        if name == "search_policies" and not args.get("about_plan") and session.get("verified"):
+            named = [p for p in ("starter", "business", "enterprise")
+                     if re.search(rf"\b{p}\b", args.get("question", ""), re.IGNORECASE)]
+            if len(named) == 1:
+                plan = named[0]
         label = STEP_LABELS.get(name, name).format(plan=plan.capitalize() if plan != "all" else "all")
         emit("step", {"id": call["id"], "tool": name, "label": label, "status": "running"})
 

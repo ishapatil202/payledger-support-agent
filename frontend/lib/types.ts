@@ -33,7 +33,14 @@ export type ToolTrace = {
   result: unknown;
 };
 
-export type Trace = LlmTrace | ToolTrace;
+export type VoiceTrace = {
+  type: "voice";
+  stage: string;
+  latency_ms: number;
+  model?: string;
+};
+
+export type Trace = LlmTrace | ToolTrace | VoiceTrace;
 
 export type Customer = { admin_name: string; company_name: string; plan: string; role: string };
 
@@ -47,4 +54,5 @@ export type Turn = {
   traces: Trace[];
   status: "streaming" | "done" | "error" | "interrupted";
   turnMs?: number;
+  voiceMs?: number; // end of the customer's speech -> agent starts speaking
 };

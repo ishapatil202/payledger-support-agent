@@ -1,6 +1,6 @@
 "use client";
 
-import type { LlmTrace, ToolTrace, Turn } from "@/lib/types";
+import type { LlmTrace, ToolTrace, Turn, VoiceTrace } from "@/lib/types";
 
 const FAULTS = [
   { id: "llm_timeout", label: "Primary LLM times out" },
@@ -28,6 +28,7 @@ function TurnSummary({ turn, index }: { turn: Turn; index: number }) {
         <div className="metrics">
           <span>{turn.turnMs ? `${(turn.turnMs / 1000).toFixed(1)} s total` : turn.status}</span>
           {firstToken != null && <span>{firstToken} ms first token</span>}
+          {turn.voiceMs != null && <span>🎙 {(turn.voiceMs / 1000).toFixed(1)} s voice response</span>}
           <span>{tokensIn.toLocaleString()} in / {tokensOut.toLocaleString()} out tokens</span>
           <span>{money(cost)}</span>
         </div>
@@ -37,7 +38,13 @@ function TurnSummary({ turn, index }: { turn: Turn; index: number }) {
       {turn.notices.map((n, i) => <p key={i} className="notice">⚠ {n}</p>)}
 
       {turn.traces.map((t, i) =>
-        t.type === "llm" ? (
+        t.type === "voice" ? (
+          <div key={i} className="trace-item">
+            <span className="tag tag-voice">VOICE</span> {(t as VoiceTrace).stage}
+            {t.model && <span className="muted"> · {t.model}</span>}
+            <span className="right">{t.latency_ms} ms</span>
+          </div>
+        ) : t.type === "llm" ? (
           <details key={i} className="trace-item">
             <summary>
               <span className="tag tag-llm">LLM</span> {t.provider} · {t.model}

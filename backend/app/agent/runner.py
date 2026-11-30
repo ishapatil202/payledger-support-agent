@@ -40,7 +40,9 @@ async def run_turn(session_id: str, user_message: str, mode: str, emit: Emit,
 
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT.format(today=today().isoformat())},
-        {"role": "system", "content": _session_note(session)},
+        {"role": "system", "content": _session_note(session) + (
+            " The customer is talking by voice: answer in 1-3 short spoken sentences, no lists."
+            if mode == "voice" else "")},
         *[{"role": m["role"], "content": m["content"]} for m in session["history"]],
         {"role": "user", "content": user_message},
     ]

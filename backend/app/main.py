@@ -10,13 +10,14 @@ import json
 import os
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
 from app.agent.runner import run_turn
 from app.agent.session import load_session
+from app import voice
 
 app = FastAPI(title="PayLedger Support Agent API", version="0.1.0")
 
@@ -31,6 +32,7 @@ app.add_middleware(
     allow_origins=allowed_origins,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
+    expose_headers=["X-TTS-Latency-Ms"],
 )
 
 
@@ -127,3 +129,36 @@ async def get_session(session_id: str) -> dict:
                     for m in session["history"]],
         "verified": {k: verified[k] for k in ("admin_name", "company_name", "plan")} if verified else None,
     }
+
+
+# ---------- voice ----------
+
+MAX_AUDIO_BYTES = 10 * 1024 * 1024
+
+
+@app.post("/api/transcribe")
+async def transcribe(audio: UploadFile = File(...)) -> dict:
+    """Speech-to-text for one utterance recorded in the browser."""
+    data = await audio.read()
+    if not data:
+        raise HTTPException(400, "Empty audio")
+    if len(data) > MAX_AUDIO_BYTES:
+        raise HTTPException(413, "Audio too long")
+    try:
+        return await voice.transcribe(data, audio.filename or "speech.webm", audio.content_type or "audio/webm")
+    except Exception as error:
+        raise HTTPException(502, f"Transcription failed: {type(error).__name__}")
+
+
+class SpeakRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
+
+
+@app.post("/api/tts")
+async def tts(request: SpeakRequest) -> Response:
+    """Text-to-speech for one sentence of the agent's answer (MP3)."""
+    try:
+        audio, latency_ms = await voice.speak(request.text)
+    except Exception as error:
+        raise HTTPException(502, f"Speech failed: {type(error).__name__}")
+    return Response(audio, media_type="audio/mpeg", headers={"X-TTS-Latency-Ms": str(latency_ms)})
