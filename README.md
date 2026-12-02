@@ -182,3 +182,7 @@ Useful scripts: `python -m scripts.chat_cli` (chat in the terminal), `python -m 
 | `knowledge_base/` | 10 PayLedger policy documents |
 | `data/` | Demo accounts (dates stored as offsets from today, so statuses never go stale) and scenarios |
 | `docs/` | Architecture notes |
+
+## License
+
+[MIT](LICENSE) © 2026 Isha Patil
